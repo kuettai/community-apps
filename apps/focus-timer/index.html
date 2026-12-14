@@ -31,7 +31,25 @@
       <path class="art-hand" d="M48 38v17l11 7"/>
       <circle class="art-dot" cx="48" cy="54" r="3"/>
     </svg>
-    <p class="lede">25 minutes of focus, then a 5 minute break.</p>
+    <p class="lede" id="lede">25 minutes of focus, then a 5 minute break.</p>
+    <fieldset class="times">
+      <legend>Timer lengths</legend>
+      <label class="time-pick">Work time
+        <select class="btn" id="work-time" aria-label="Work time in minutes">
+          <option value="15">15 min</option>
+          <option value="25" selected>25 min</option>
+          <option value="45">45 min</option>
+          <option value="60">60 min</option>
+        </select>
+      </label>
+      <label class="time-pick">Break time
+        <select class="btn" id="break-time" aria-label="Break time in minutes">
+          <option value="5" selected>5 min</option>
+          <option value="10">10 min</option>
+          <option value="15">15 min</option>
+        </select>
+      </label>
+    </fieldset>
     <p class="phase" id="phase">Focus</p>
     <p class="count" id="time" role="timer" aria-live="off" aria-label="Time left in focus">25:00</p>
     <p class="status" id="status" role="status" aria-live="polite"></p>
