@@ -1,0 +1,11 @@
+/* What's new: one column of dated versions, newest first, like a paper's notices. */
+    .wn { max-width: 640px; margin: 0 auto; padding: 4px 14px 32px; }
+    .wn > p { color: var(--muted); margin: 6px 0 14px; }
+    .wn section { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .wn section:first-of-type { border-top: 3px double var(--fg); }
+    .wn h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 6px; font-family: var(--serif); font-size: 1.35rem; }
+    .wn h2 time { font-family: var(--font); font-size: .85rem; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wn .tag { font-family: var(--font); font-size: .75rem; }
+    .wn ul { margin: 0; padding-left: 1.2em; }
+    .wn li { margin: 4px 0; line-height: 1.45; max-width: 68ch; }
+    .wn li::marker { color: var(--muted); }

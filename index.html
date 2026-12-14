@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Community Apps</title>
+  <meta name="description" content="Small community apps that work offline.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Apps">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+  <header class="bar"><span></span><h1>Community Apps</h1><span></span></header>
+  <main>
+    <p class="intro">Small apps from community wishes. No ads. No tracking. Works offline.</p>
+    <nav class="tabs" aria-label="Apps">
+      <a class="tab" id="tab-mine" href="./" aria-current="page">My apps</a>
+      <a class="tab" id="tab-cats" href="#categories">Categories <span class="tab-new" id="cats-new" hidden></span></a>
+    </nav>
+    <div id="view-mine">
+    <section id="continue-wrap" aria-label="Continue" hidden>
+      <ul id="continue-list" class="c-list"></ul>
+    </section>
+    <div id="continue-toast" class="toast c-toast" role="status" hidden><span class="ct-text"></span> <button type="button" class="ct-undo" id="continue-undo">Undo</button></div>
+    <section id="today" aria-labelledby="today-h">
+      <h2 class="t-head" id="today-h">Today <small id="today-count"></small></h2>
+      <button type="button" class="today-all" id="today-all" aria-controls="today-list" aria-expanded="false" hidden><svg class="ic tick" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span class="ta-text">All done today</span><svg class="ic chev" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <ul class="today" id="today-list"></ul>
+    </section>
+    <section id="mine" aria-labelledby="mine-h">
+      <h2 class="t-head m-head"><span id="mine-h">My apps</span><button type="button" class="t-btn" id="mine-edit" aria-pressed="false" aria-controls="mine-list">Edit</button></h2>
+      <ul id="mine-list" class="cards"></ul>
+      <p class="m-empty empty-card" id="mine-empty" hidden>No apps yet. <a href="https://github.com/kuettai/community-apps/issues/new?template=new-app.yml">Request the first app</a>. It will appear here once it is built.</p>
+      <a class="btn add-more" id="add-more" href="#categories"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add apps</a>
+    </section>
+    </div>
+    <div id="view-cats" hidden>
+      <h2 class="vh">Categories</h2>
+      <div id="groups"></div>
+      <p class="m-empty empty-card" id="cats-empty" hidden>Nothing here yet. <a href="https://github.com/kuettai/community-apps/issues/new?template=new-app.yml">Ask for a new app</a>; clear, safe requests can be built.</p>
+    </div>
+    <footer>
+      <div class="f-row">
+        <div class="theme-switch" role="group" aria-label="Theme" data-theme-switch>
+          <button type="button" class="btn" data-theme-set="auto" aria-pressed="true" title="Follow the phone's light or dark setting">Auto</button>
+          <button type="button" class="btn" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" class="btn" data-theme-set="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+      <div class="f-row f-meta">
+        <span id="offline-status">Loading…</span>
+        <a id="app-version" class="wn-link" href="whatsnew/" title="What’s new">What’s new</a>
+        <button type="button" class="btn" id="check-update" hidden>Check for updates</button>
+      </div>
+      <span id="update-status" role="status" aria-live="polite"></span>
+    </footer>
+  </main>
+  <script src="js/menu.js"></script>
+  <script src="js/changelog.js"></script>
+  <script src="js/whatsnew-card.js"></script>
+  <script src="js/app.js" data-root="./"></script>
+</body>
+</html>

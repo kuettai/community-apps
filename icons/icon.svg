@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#3461c9"/>
+  <g transform="translate(76 76)">
+    <rect width="168" height="168" rx="24" fill="#ffffff"/>
+    <g stroke="#3461c9" stroke-width="5" fill="none">
+      <path d="M58 22v124M110 22v124M22 58h124M22 110h124"/>
+    </g>
+    <rect x="22" y="22" width="124" height="124" rx="8" stroke="#1f2328" stroke-width="7" fill="none"/>
+    <rect x="192" width="168" height="168" rx="24" fill="#f2b179"/>
+    <rect y="192" width="168" height="168" rx="24" fill="#f59563"/>
+    <rect x="192" y="192" width="168" height="168" rx="24" fill="#edc22e"/>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" fill="#ffffff">
+      <text x="276" y="118" font-size="96">8</text>
+      <text x="84" y="306" font-size="84">64</text>
+      <text x="276" y="296" font-size="50">2048</text>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700" text-anchor="middle" fill="#1f2328" font-size="30">
+      <text x="40" y="51">5</text><text x="128" y="103">3</text><text x="84" y="139">9</text>
+    </g>
+  </g>
+</svg>
