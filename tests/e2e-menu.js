@@ -45,12 +45,14 @@ function check(ok, msg) {
   check(await page.isVisible('#mine-empty') && (await page.getAttribute('#mine-empty a', 'href')) === ISSUE, 'My apps has a friendly empty state and New app link');
   check(await page.isVisible('#add-more') === false && await page.isVisible('#mine-edit') === false, 'empty My apps hides Add and Edit');
   check(!(await page.isVisible('#today')) && !(await page.isVisible('#continue-wrap')), 'no Today or Continue with no apps');
-  check((await page.locator('#mine-list a').count()) === 0 && Menu.GAMES.length === 0, 'the app list is empty');
+  check((await page.locator('#mine-list a').count()) === 0 && Menu.GAMES.length === 1 && Menu.GAMES[0].id === 'focus-timer',
+    'My apps starts empty and Focus Timer is the one registered app');
 
   await page.click('#tab-cats');
   check(page.url().endsWith('#categories') && await page.isVisible('#view-cats') && !(await page.isVisible('#view-mine')), 'Categories opens at #categories');
-  check(await page.isVisible('#cats-empty') && (await page.getAttribute('#cats-empty a', 'href')) === ISSUE, 'Categories has its own empty state and New app link');
-  check((await page.locator('#groups .group').count()) === 0, 'no app groups are drawn while empty');
+  check(!(await page.isVisible('#cats-empty')), 'Categories hides the empty state once an app exists');
+  check((await page.locator('#groups .group').count()) === 1 && (await page.locator('#groups a[data-game="focus-timer"]').count()) === 1,
+    'Focus Timer appears in one category');
   await page.goBack();
   await page.waitForTimeout(150);
   check(await page.isVisible('#view-mine') && !page.url().includes('#categories'), 'Back returns to My apps');
@@ -62,12 +64,12 @@ function check(ok, msg) {
     return { scope: reg.scope, names, keys: (await cache.keys()).map((r) => r.url) };
   });
   check(swInfo.scope === BASE, 'service worker scope is the site root: ' + swInfo.scope);
-  check(swInfo.names.length === 1 && swInfo.names[0] === 'community-apps-v0.1.0', 'one versioned cache: ' + swInfo.names.join(','));
+  check(swInfo.names.length === 1 && swInfo.names[0] === 'community-apps-v0.2.0', 'one versioned cache: ' + swInfo.names.join(','));
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const precache = JSON.parse(swSrc.match(/const PRECACHE = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"'));
   const missing = precache.map((p) => new URL(p, BASE).href).filter((u) => !swInfo.keys.includes(u));
   check(missing.length === 0, `all ${precache.length} precache entries are cached` + (missing.length ? ': ' + missing : ''));
-  check(await page.textContent('#app-version') === 'Version v0.1.0', 'footer shows version 0.1.0');
+  check(await page.textContent('#app-version') === 'Version v0.2.0', 'footer shows version 0.2.0');
 
   for (const theme of ['light', 'dark']) {
     await page.evaluate((t) => localStorage.setItem('ca.theme.v1', t), theme);
@@ -84,8 +86,11 @@ function check(ok, msg) {
         `${theme} ${width}px My apps: no sideways scroll, 44 px controls (${fit.sw}, ${fit.right})`);
       await page.screenshot({ path: path.join(SHOTS, `home-${theme}-${width}.png`), fullPage: true });
       await page.goto(BASE + '#categories');
-      const cat = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, empty: document.getElementById('cats-empty').getBoundingClientRect().right }));
-      check(cat.sw <= width && cat.empty <= width, `${theme} ${width}px Categories fits`);
+      const cat = await page.evaluate(() => ({
+        sw: document.documentElement.scrollWidth,
+        right: Math.max(...[...document.querySelectorAll('#groups .card, #groups .c-add')].map((x) => x.getBoundingClientRect().right))
+      }));
+      check(cat.sw <= width && cat.right <= width, `${theme} ${width}px Categories fits`);
       await page.screenshot({ path: path.join(SHOTS, `categories-${theme}-${width}.png`), fullPage: true });
     }
   }
@@ -96,7 +101,7 @@ function check(ok, msg) {
   await page.goto(BASE);
   check(await page.isVisible('#mine-empty'), 'offline: My apps still draws its empty state');
   await page.click('#tab-cats');
-  check(await page.isVisible('#cats-empty'), 'offline: Categories still draws its empty state');
+  check(await page.locator('#groups a[data-game="focus-timer"]').isVisible(), 'offline: Categories still lists Focus Timer');
   await context.setOffline(false);
 
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`));
