@@ -60,6 +60,7 @@
   var DEFAULT_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect class="icon-paper icon-ink" x="5" y="5" width="54" height="54" rx="8" stroke-width="3"/><path class="icon-ink" d="M20 42V22h24v20M20 30h24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="22" r="4" style="fill: var(--pencil)"/></svg>';
 
   // id: folder under apps/. group: one of GROUPS. name, sub: card text.
+  // Never add "_template": it is the builder's starter folder, not a user app.
   var GAMES = [];
   GAMES.forEach(function (g) {
     g.url = 'apps/' + g.id + '/';
