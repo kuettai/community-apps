@@ -4,8 +4,9 @@ const CACHE_VERSION = 'v0.1.0';
 const CACHE_PREFIX = 'community-apps-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
-// Every file the shell needs. Paths are relative to this file, so the app
-// works from a subfolder host (GitHub Pages /community-apps/).
+// Every file the shell and each real app needs. Paths are relative to this
+// file, so the app works from a subfolder host (GitHub Pages /<repo>/).
+// apps/_template/ is a builder starter, not a user app: never list it here.
 const PRECACHE = [
   './',
   './index.html',
