@@ -1,0 +1,225 @@
+/* The menu is a puzzle page index. My games: Continue, Today's dailies, the player's own games.
+       Categories: every game in ruled groups, each with Add / Remove (v1.44.0). */
+    .bar h1 { font-size: 2.3rem; padding: 10px 0 2px; }
+    main { max-width: 560px; margin: 0 auto; padding: 12px 16px 24px; }
+    .intro { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--muted); margin: 0 0 14px; text-align: center; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Continue: one row per game in progress. The latest is an ink bar; the others are paper rows.
+       Each row has its own x (44 px) that hides it; the saved game stays. */
+    #continue-wrap { margin: 0 0 18px; }
+    #continue-wrap[hidden] { display: none; }
+    .c-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+    .c-row { display: flex; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+    .c-row.first { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    a.continue {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 4px 6px 12px;
+      color: inherit; border-radius: var(--radius) 0 0 var(--radius); text-decoration: none;
+      font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
+    }
+    .first a.continue { min-height: 52px; padding-left: 14px; font-size: 1.05rem; }
+    .first a.continue:focus-visible, .first .c-x:focus-visible { outline-color: var(--pencil); }
+    a.continue:focus-visible, .c-x:focus-visible { outline-offset: -3px; }
+    .continue .c-lbl { font-weight: 700; }
+    .continue .c-game { flex: 0 1 auto; font-family: var(--serif); font-weight: 700; overflow: hidden; text-overflow: ellipsis; min-width: 3ch; }
+    /* The code gives way before the game name. */
+    .continue .c-code { flex: 0 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--mono); font-size: .85em; }
+    .continue .c-time { font-family: var(--serif); font-weight: 700; margin-left: auto; padding-left: 4px; }
+    .first .continue .c-time { font-size: 1.1em; }
+    .continue .ic { margin-left: 2px; flex: none; }
+    .continue .c-code + .ic, .continue .c-game + .ic { margin-left: auto; }
+    .c-row:not(.first) .c-lbl { font-weight: 400; color: var(--muted); }
+    .c-x {
+      flex: none; width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+      appearance: none; border: 0; border-left: 1px solid var(--line); border-radius: 0 var(--radius) var(--radius) 0;
+      background: none; color: var(--muted); font: inherit; cursor: pointer; touch-action: manipulation;
+    }
+    .c-x .ic { width: 18px; height: 18px; }
+    .c-x:hover { color: var(--fg); }
+    .first .c-x { color: inherit; opacity: .75; border-left-color: var(--accent-fg); border-left-color: color-mix(in srgb, var(--accent-fg) 30%, transparent); }
+    .first .c-x:hover { opacity: 1; }
+    /* Undo after an x: the shared toast, with a button. */
+    .c-toast { display: flex; align-items: center; gap: 12px; padding: 4px 6px 4px 16px; white-space: nowrap; }
+    .c-toast[hidden] { display: none; }
+    .ct-text { overflow: hidden; text-overflow: ellipsis; }
+    .ct-undo {
+      flex: none; min-height: 44px; min-width: 44px; padding: 0 12px; appearance: none; border: 0; border-radius: var(--radius);
+      background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    }
+    .ct-undo:focus-visible { outline-color: var(--bg); outline-offset: -3px; }
+    /* Section headings: serif, an ink rule under them. */
+    .t-head, .g-head { margin: 0; font-family: var(--serif); font-size: 1.2rem; font-weight: 700; }
+    .t-head { display: flex; align-items: baseline; gap: 10px; padding: 0 2px 6px; border-bottom: 1px solid var(--fg); }
+    .t-head small { font-family: var(--font); font-weight: 400; font-size: .85rem; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+
+    /* Today: one chip per daily puzzle; a pencil tick when today's is solved. Scrolls sideways when it must. */
+    #today { margin: 0 0 22px; }
+    .today { display: flex; gap: 8px; list-style: none; margin: 0 -16px; padding: 10px 16px 4px; overflow-x: auto; scrollbar-width: thin; scroll-padding: 0 16px; }
+    .today li { flex: none; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--card);
+      color: var(--fg); text-decoration: none; font-size: .95rem; white-space: nowrap;
+      transition: border-color .12s ease-out;
+    }
+    .chip:hover { border-color: var(--fg); }
+    /* Done: after the rest, no box, smaller muted text with a pencil tick. Still a 44 px target. */
+    .chip.done { gap: 4px; padding: 6px 6px; border-color: transparent; background: none; color: var(--muted); font-size: .85rem; }
+    .chip.done:hover { border-color: var(--line); }
+    .chip .tick { color: var(--pencil); width: 1.05em; height: 1.05em; }
+    .today[hidden] { display: none; }
+    /* All done: one quiet line; it opens the done chips. */
+    .today-all {
+      display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin: 4px 0 0; padding: 4px 2px;
+      background: none; border: 0; color: var(--muted); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; touch-action: manipulation;
+    }
+    .today-all[hidden] { display: none; }
+    .today-all .chev { margin-left: auto; width: 20px; height: 20px; transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .today-all[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .today-all:focus-visible { outline-offset: -3px; }
+
+    /* Two views: My apps and Categories. A ruled pair of tabs; the open one is ink. */
+    .tabs { display: flex; margin: 0 0 16px; border: 1px solid var(--fg); border-radius: var(--radius); overflow: hidden; }
+    .tab {
+      flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px 8px;
+      color: var(--fg); background: var(--card); text-decoration: none; font-weight: 700; font-size: 1rem; white-space: nowrap; touch-action: manipulation;
+    }
+    .tab + .tab { border-left: 1px solid var(--fg); }
+    .tab[aria-current="page"] { background: var(--accent); color: var(--accent-fg); }
+    .tab:focus-visible { outline-offset: -4px; }
+    .tab-new, .new-tag { font-size: .72rem; font-weight: 700; letter-spacing: .02em; padding: 1px 6px; border-radius: 99px; background: var(--pencil); color: var(--bg); vertical-align: middle; font-family: var(--font); }
+    #view-mine[hidden], #view-cats[hidden], #today[hidden], .tab-new[hidden], .t-btn[hidden], .m-empty[hidden], .game-card p.c-meta[hidden] { display: none; }
+
+    /* My apps heading: Edit / Done on the right. */
+    #mine { margin: 0 0 14px; }
+    .m-head { padding-bottom: 0; align-items: center; }
+    .t-btn {
+      margin-left: auto; min-height: 44px; min-width: 64px; padding: 0 12px; appearance: none; border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--card); color: var(--fg); font: inherit; font-family: var(--font); font-size: .95rem; font-weight: 700; cursor: pointer; touch-action: manipulation;
+    }
+    .t-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .m-empty { margin: 14px 2px 4px; color: var(--muted); }
+    a.add-more { display: flex; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; min-height: 48px; }
+    /* Edit: one row a game: icon, name, up, down, Remove. 44 px buttons. */
+    .m-edit { list-style: none; margin: 0; padding: 0; }
+    .m-row { display: flex; align-items: center; gap: 4px; min-height: 56px; border-bottom: 1px solid var(--line); padding: 4px 0 4px 2px; }
+    .m-row > svg { flex: none; width: 32px; height: 32px; margin-right: 6px; }
+    .m-name { flex: 1; min-width: 0; font-family: var(--serif); font-weight: 700; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .m-btn {
+      flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; appearance: none;
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--fg); cursor: pointer; touch-action: manipulation;
+    }
+    .m-btn .ic { width: 20px; height: 20px; }
+    .m-btn:disabled { opacity: .35; cursor: default; }
+    .m-rm { margin-left: 6px; color: var(--muted); }
+
+    /* Categories: a ruled heading a group; one row a game: the card opens it, the button adds or removes it. */
+    .group { margin: 0 0 18px; }
+    .g-head { display: flex; align-items: baseline; gap: 10px; padding: 0 2px 6px; border-bottom: 1px solid var(--fg); }
+    .g-n { font-family: var(--font); font-weight: 400; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .cat-list { list-style: none; margin: 0; padding: 0; }
+    .cat-row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
+    .cat-row .card {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 2px; color: var(--fg); text-decoration: none;
+      transition: background-color .12s ease-out;
+    }
+    .cat-row .card:hover { background: var(--card); }
+    .cat-row .card:focus-visible { outline-offset: -3px; }
+    .cat-row .card > svg { flex: none; width: 40px; height: 40px; }
+    .cat-row h3 { margin: 0 0 2px; font-family: var(--serif); font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
+    .cat-row p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.35; }
+    .c-add {
+      flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 84px; min-height: 44px; padding: 0 10px;
+      appearance: none; border: 1px solid var(--fg); border-radius: var(--radius); background: var(--card); color: var(--fg);
+      font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; touch-action: manipulation;
+    }
+    .c-add .ic { width: 16px; height: 16px; }
+    .c-add.on { background: none; color: var(--muted); border-color: var(--line); font-weight: 400; }
+    .c-add:hover { border-color: var(--fg); }
+
+    /* My apps cards: a ruled two-column index, hairlines between entries. */
+    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; padding: 0; margin: 0; }
+    .cards li { border-bottom: 1px solid var(--line); }
+    .cards li:nth-child(odd):not(:last-child) { border-right: 1px solid var(--line); }
+    .game-card {
+      display: flex; flex-direction: column; gap: 8px; height: 100%;
+      color: var(--fg); text-decoration: none; padding: 12px 10px;
+      transition: background-color .12s ease-out;
+    }
+    .cards li:nth-child(odd) .game-card { padding-left: 2px; }
+    .game-card:hover { background: var(--card); }
+    .game-card:focus-visible { outline-offset: -3px; }
+    .game-card > svg { flex: none; width: 44px; height: 44px; }
+    .c-text { min-width: 0; }
+    .game-card h3 { margin: 0 0 3px; font-family: var(--serif); font-size: 1.25rem; font-weight: 700; line-height: 1.15; }
+    .game-card p { margin: 0; color: var(--muted); font-size: .85rem; line-height: 1.35; }
+    .game-card p.c-meta { margin-top: 5px; color: var(--pencil); font-size: .8rem; font-variant-numeric: tabular-nums; }
+    /* A lone entry takes the whole row: icon beside the text. */
+    .cards li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .cards li:last-child:nth-child(odd) .game-card { flex-direction: row; align-items: center; gap: 14px; }
+
+    .icon-paper { fill: var(--card); }
+    .icon-ink { stroke: var(--fg); }
+    .icon-given { fill: var(--fg); font-family: var(--serif); }
+    .icon-pencil { fill: var(--pencil); font-family: var(--font); }
+    .icon-cjk text { font-family: "Kaiti TC", "Songti TC", "Songti SC", "Noto Serif CJK TC", "PingFang TC", "PingFang SC", "Noto Sans CJK TC", "Microsoft JhengHei", serif; }
+    .c-text p.sub { font-family: "Songti TC", "Songti SC", "Noto Serif CJK TC", "PingFang TC", "Noto Sans CJK TC", serif; font-size: .95rem; color: var(--fg); margin: 0 0 2px; }
+
+    /* Footer: one small bar. Stats, Effects, the theme switch; then version and Check for updates. */
+    footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+      color: var(--muted); font-size: .85rem; margin-top: 22px; border-top: 3px double var(--fg); padding-top: 12px; text-align: center; }
+    footer .btn { min-height: 44px; padding: 6px 12px; font-size: .9rem; }
+    footer .btn[hidden] { display: none; }
+    .f-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; flex-basis: 100%; }
+    .f-meta { gap: 4px 10px; }
+    a.stats-link .ic { width: 1.1em; height: 1.1em; }
+    /* Auto / Light / Dark: one ruled segmented control; the chosen one is ink. */
+    .theme-switch { display: inline-flex; }
+    .theme-switch .btn { border-radius: 0; margin-left: -1px; min-width: 64px; }
+    .theme-switch .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+    .theme-switch .btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+    .theme-switch .btn:focus-visible { position: relative; z-index: 1; }
+    #update-status { flex-basis: 100%; min-height: 1.3em; }
+    /* The version is a link to What's new (v1.13.0). */
+    a.wn-link { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; }
+    a.wn-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+    /* What's new card: shown once after an update; ruled like a notice. */
+    .wn-card { border: 1px solid var(--fg); border-radius: var(--radius); background: var(--card); padding: 12px 14px 10px; margin: 0 0 16px; }
+    .wn-card h2 { font-family: var(--serif); font-size: 1.15rem; margin: 0 0 6px; }
+    .wn-card ul { margin: 0 0 10px; padding-left: 1.2em; font-size: .95rem; line-height: 1.4; }
+    .wn-card li { margin: 3px 0; }
+    .wn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .wn-row .btn { min-height: 44px; gap: 6px; }
+    #update-status:empty { min-height: 0; }
+
+    /* Phones: the puzzle code gives its room to the game name (the game shows the code). */
+    @media (max-width: 420px) {
+      .continue .c-code { display: none; }
+      .first a.continue { font-size: 1rem; }
+    }
+    @media (max-width: 360px) {
+      .bar h1 { font-size: 1.9rem; }
+      .game-card h3 { font-size: 1.12rem; }
+      .game-card > svg { width: 40px; height: 40px; }
+      .cat-row h3 { font-size: 1.05rem; }
+      .cat-row .card { gap: 10px; }
+      .cat-row .card > svg { width: 34px; height: 34px; }
+      .c-add { min-width: 72px; padding: 0 8px; }
+      .m-name { font-size: 1rem; }
+      .m-row { gap: 3px; }
+      .m-row > svg { width: 28px; height: 28px; margin-right: 4px; }
+      .m-rm { margin-left: 3px; }
+      a.continue { gap: 6px; padding-left: 10px; }
+      .first a.continue { padding-left: 12px; font-size: 1rem; }
+      .continue .c-code { display: none; }
+      /* The game name matters more than the word "Continue"; screen readers still hear it. */
+      .continue .c-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    }
+    @media (max-width: 299px) {
+      .cards { grid-template-columns: 1fr; }
+      .cards li:nth-child(odd):not(:last-child) { border-right: 0; }
+      .cards li .game-card { flex-direction: row; align-items: center; gap: 12px; padding-left: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .today-all .chev, .game-card, .cat-row .card, .chip { transition: none; }
+    }

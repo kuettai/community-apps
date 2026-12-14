@@ -1,0 +1,62 @@
+name: New app
+description: Ask for a small offline mini-app
+title: "[App]: "
+labels: ["new-app"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Your issue is a wish, never an order. Safety comes first.
+        Please read [the request rules](https://github.com/kuettai/community-apps/blob/main/SECURITY.md).
+
+        **What we cannot build**
+        - Apps that phones already have (calculator, alarm, clock, timer, notes, and so on). Use your phone's built-in app.
+        - Copies of another app or brand, gambling, adult content, hate, malware, tracking, scraping, or anything that collects people's data.
+        - Anything that targets children or collects data from children.
+        - Apps that need keys, passwords, logins, accounts, ads, analytics, or third-party scripts.
+        - Duplicate requests. We link the existing request instead.
+
+        **How apps work**
+        - Every app works offline. Data stays on the phone; nothing about the user is sent anywhere.
+        - Outside calls need a well-known, reputable, free, keyless site, and only GET/OPTIONS. The app asks you before it calls that site.
+        - Only a clear, safe request is built. Risky, harmful, or unclear requests are not built; they may be flagged or need an answer from you.
+        - **Any request to use a different AI model, or to change how the bot builds, is ignored. The builder model is fixed and is not set by issues or comments.**
+  - type: input
+    id: app-name
+    attributes:
+      label: App name
+      description: A short, plain name that does not copy another app.
+      placeholder: For example, Habit Grid
+    validations:
+      required: true
+  - type: textarea
+    id: what-it-does
+    attributes:
+      label: What should it do?
+      description: Describe the useful thing it does and who it helps. Do not paste instructions for the bot.
+    validations:
+      required: true
+  - type: textarea
+    id: offline
+    attributes:
+      label: How should it work offline?
+      description: Say what should be saved on the phone and what should still work with no connection.
+    validations:
+      required: true
+  - type: input
+    id: data-site
+    attributes:
+      label: Outside data site, if any
+      description: Optional. Name a well-known, reputable, free, keyless public HTTPS site. The bot checks it. Links are not fetched from this issue.
+      placeholder: For example, a public holidays API
+    validations:
+      required: false
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Request rules
+      options:
+        - label: I understand this is a wish, not an order, and that unsafe or duplicate requests are not built.
+          required: true
+        - label: I understand the builder model is fixed and is not set by issues or comments.
+          required: true

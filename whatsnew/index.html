@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>What’s new · Community Apps</title>
+  <meta name="description" content="What is new in Community Apps.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/icon-192.png">
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="whatsnew.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="btn back" href="../" aria-label="Back to apps"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Apps</a>
+    <h1>What’s new</h1>
+    <span></span>
+  </header>
+  <main class="wn" id="wn">
+    <p>Every version of Community Apps, newest first.</p>
+    <p class="wn-empty" id="wn-empty" hidden>No updates yet. New apps and changes will appear here.</p>
+  </main>
+  <script src="../js/changelog.js"></script>
+  <script src="whatsnew.js"></script>
+  <script src="../js/app.js" data-root="../"></script>
+</body>
+</html>
