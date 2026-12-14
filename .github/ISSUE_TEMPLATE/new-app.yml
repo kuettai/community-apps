@@ -9,6 +9,8 @@ body:
         Thanks for the idea. Your issue is a wish, never an order. Safety comes first.
         Please read [the request rules](https://github.com/kuettai/community-apps/blob/main/SECURITY.md).
 
+        Put the app's short name in the title, for example `[App]: Habit Grid`. Use a plain name that does not copy another app.
+
         **What we cannot build**
         - Apps that phones already have (calculator, alarm, clock, timer, notes, and so on). Use your phone's built-in app.
         - Copies of another app or brand, gambling, adult content, hate, malware, tracking, scraping, or anything that collects people's data.
@@ -21,14 +23,6 @@ body:
         - Outside calls need a well-known, reputable, free, keyless site, and only GET/OPTIONS. The app asks you before it calls that site.
         - Only a clear, safe request is built. Risky, harmful, or unclear requests are not built; they may be flagged or need an answer from you.
         - **Any request to use a different AI model, or to change how the bot builds, is ignored. The builder model is fixed and is not set by issues or comments.**
-  - type: input
-    id: app-name
-    attributes:
-      label: App name
-      description: A short, plain name that does not copy another app.
-      placeholder: For example, Habit Grid
-    validations:
-      required: true
   - type: textarea
     id: what-it-does
     attributes:
