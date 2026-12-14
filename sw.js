@@ -1,6 +1,6 @@
 // The ONE service worker for the whole app.
 // Bump CACHE_VERSION whenever any file changes, so users get the new files.
-const CACHE_VERSION = 'v0.1.0';
+const CACHE_VERSION = 'v0.2.0';
 const CACHE_PREFIX = 'community-apps-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 
@@ -26,7 +26,12 @@ const PRECACHE = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-192.png',
-  './icons/icon-maskable-512.png'
+  './icons/icon-maskable-512.png',
+  './apps/focus-timer/',
+  './apps/focus-timer/index.html',
+  './apps/focus-timer/template.css',
+  './apps/focus-timer/logic.js',
+  './apps/focus-timer/app.js'
 ];
 
 self.addEventListener('install', (event) => {

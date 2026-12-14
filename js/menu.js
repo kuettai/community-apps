@@ -56,12 +56,16 @@
 
   // Apps are added here, one entry per approved request. ICONS is optional:
   // an app without its own icon gets this plain tile.
-  var ICONS = {};
+  var ICONS = {
+  'focus-timer': '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="icon-paper icon-ink" cx="32" cy="35" r="23" stroke-width="3"/><path class="icon-ink" d="M32 17c0-6 3-10 9-11-1 6-4 10-9 11Zm-2 0c-1-6-5-9-11-9 1 5 5 9 11 9Z" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="icon-ink" d="M32 25v11l7 5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
   var DEFAULT_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect class="icon-paper icon-ink" x="5" y="5" width="54" height="54" rx="8" stroke-width="3"/><path class="icon-ink" d="M20 42V22h24v20M20 30h24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="22" r="4" style="fill: var(--pencil)"/></svg>';
 
   // id: folder under apps/. group: one of GROUPS. name, sub: card text.
   // Never add "_template": it is the builder's starter folder, not a user app.
-  var GAMES = [];
+  var GAMES = [
+  { id: 'focus-timer', group: 'tools', name: 'Focus Timer', sub: '25 minutes of focus, then a 5 minute break.' }
+];
   GAMES.forEach(function (g) {
     g.url = 'apps/' + g.id + '/';
     if (!g.stats) g.stats = [g.id];

@@ -12,8 +12,10 @@ const Changelog = require('../js/changelog.js');
 const SW = read('sw.js');
 const CACHE_VERSION = SW.match(/CACHE_VERSION = '([^']+)'/)[1];
 
-test('app list and My apps start empty', () => {
-  assert.deepEqual(Menu.GAMES, []);
+test('Focus Timer is registered and My apps starts empty', () => {
+  assert.deepEqual(Menu.GAMES.map((g) => g.id), ['focus-timer']);
+  assert.equal(Menu.GAMES[0].group, 'tools');
+  assert.equal(Menu.GAMES[0].name, 'Focus Timer');
   assert.deepEqual(Menu.DEFAULT_MINE, []);
   assert.deepEqual(Menu.mine(), []);
   assert.deepEqual(Menu.addGame('not-an-app'), []);
@@ -40,10 +42,11 @@ test('theme and storage keys belong to this app', () => {
   assert.match(read('js/app.js'), /ca\.recent\.v1/);
 });
 
-test('What is new starts empty and matches the shell version', () => {
-  assert.deepEqual(Changelog.list, []);
-  assert.equal(CACHE_VERSION, 'v0.1.0');
+test('What is new has the Focus Timer release and matches the shell version', () => {
+  assert.equal(CACHE_VERSION, 'v0.2.0');
   assert.equal(Changelog.current, CACHE_VERSION);
+  assert.equal(Changelog.list[0].version, 'v0.2.0');
+  assert.ok(Changelog.list[0].items.some((item) => /Focus Timer/.test(item)));
   assert.ok(Changelog.cmp('v0.10.0', 'v0.9.0') > 0);
   assert.equal(Changelog.cmp('v0.1.0', 'v0.1.0'), 0);
 });
