@@ -1,4 +1,4 @@
-// Browser test for the empty What's new page and footer version link.
+// Browser test for the What's new page, its update card, and the footer version link.
 // Run: NODE_PATH=<dir with node_modules/playwright> [E2E_CHROME=<chromium>] node tests/e2e-whatsnew.js [outDir]
 const path = require('path');
 const fs = require('fs');
@@ -43,9 +43,9 @@ function check(ok, msg) {
   check(link.tag === 'A' && link.href === 'whatsnew/' && link.text === 'Version ' + CV, 'footer version links to What’s new');
 
   await page.click('#app-version');
-  await page.waitForSelector('#wn-empty');
-  check(await page.isVisible('#wn-empty') && (await page.locator('#wn section').count()) === 0 && C.list.length === 0,
-    'What’s new starts with an empty state and no entries');
+  await page.waitForSelector('#wn section');
+  check(!(await page.isVisible('#wn-empty')) && (await page.locator('#wn section').count()) === C.list.length && C.list.length > 0,
+    'What’s new lists the release entries');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= 390), 'page fits 390 px');
   await page.screenshot({ path: path.join(OUT, 'whatsnew-light-390.png'), fullPage: true });
 
@@ -53,10 +53,10 @@ function check(ok, msg) {
   await page.evaluate(() => { localStorage.setItem('ca.whatsnew.seen', 'v0.0.1'); localStorage.setItem('ca.theme.v1', 'dark'); });
   await page.setViewportSize({ width: 320, height: 640 });
   await page.reload();
-  check(!(await page.isVisible('#wn-card')), 'an empty changelog never shows an update card');
+  check(await page.isVisible('#wn-card'), 'a release newer than the seen version shows the update card');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'home fits 320 px in dark mode');
   await page.goto(BASE + 'whatsnew/');
-  await page.waitForSelector('#wn-empty');
+  await page.waitForSelector('#wn section');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= 320), 'What’s new fits 320 px in dark mode');
   await page.screenshot({ path: path.join(OUT, 'whatsnew-dark-320.png'), fullPage: true });
 
@@ -64,7 +64,7 @@ function check(ok, msg) {
   await new Promise((r) => setTimeout(r, 300));
   await context.setOffline(true);
   let ok = false;
-  try { await page.goto(BASE + 'whatsnew/'); await page.waitForSelector('#wn-empty', { timeout: 5000 }); ok = true; } catch (e) { /* reported below */ }
+  try { await page.goto(BASE + 'whatsnew/'); await page.waitForSelector('#wn section', { timeout: 5000 }); ok = true; } catch (e) { /* reported below */ }
   check(ok, 'offline: What’s new loads from the cache');
   const real = errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e));
   check(real.length === 0, 'no page errors' + (real.length ? ': ' + real.join(' | ') : ''));

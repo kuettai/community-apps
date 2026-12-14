@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Focus Timer</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#ebebe8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+  <script src="../../js/theme.js"></script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icons/icon-192.png">
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="template.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="btn back exit" href="../../" aria-label="Exit to menu" data-exit><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg> Exit</a>
+    <h1>Focus Timer</h1>
+    <span></span>
+  </header>
+  <main class="starter">
+    <svg class="timer-art" viewBox="0 0 96 96" role="img" aria-labelledby="art-title">
+      <title id="art-title">A round timer with a leaf</title>
+      <circle class="art-body" cx="48" cy="54" r="34"/>
+      <path class="art-leaf" d="M48 22c0-9 5-15 13-16-1 9-5 15-13 16Z"/>
+      <path class="art-leaf alt" d="M46 22c-2-9-8-14-16-13 2 8 7 13 16 13Z"/>
+      <path class="art-hand" d="M48 38v17l11 7"/>
+      <circle class="art-dot" cx="48" cy="54" r="3"/>
+    </svg>
+    <p class="lede">25 minutes of focus, then a 5 minute break.</p>
+    <p class="phase" id="phase">Focus</p>
+    <p class="count" id="time" role="timer" aria-live="off" aria-label="Time left in focus">25:00</p>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn primary" id="start" type="button" aria-label="Start the focus timer">Start</button>
+      <button class="btn" id="pause" type="button" aria-label="Pause the focus timer">Pause</button>
+      <button class="btn" id="reset" type="button" aria-label="Reset the focus timer">Reset</button>
+    </div>
+    <p class="rounds" id="rounds" aria-live="polite" aria-atomic="true">Focus rounds today: 0</p>
+    <p class="note">It keeps the right time when this tab is in the background.</p>
+  </main>
+  <footer class="app-foot">
+    <span id="offline-status">Loading…</span>
+    <a id="app-version" href="../../whatsnew/">What’s new</a>
+  </footer>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+  <script src="../../js/app.js" data-root="../../"></script>
+</body>
+</html>
