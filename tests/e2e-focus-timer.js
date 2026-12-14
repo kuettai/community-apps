@@ -129,6 +129,40 @@ function check(ok, msg) {
   check(true, 'offline: Start and the countdown still work');
   await context.setOffline(false);
 
+  // Custom times: the allowed choices, reset on change, saved and reused.
+  await page.evaluate(() => localStorage.removeItem('ca.focus-timer.v1'));
+  await page.goto(APP);
+  const workValues = await page.$$eval('#work-time option', (opts) => opts.map((o) => o.value).join(','));
+  const breakValues = await page.$$eval('#break-time option', (opts) => opts.map((o) => o.value).join(','));
+  check(workValues === '15,25,45,60' && breakValues === '5,10,15', 'the work and break choices are the allowed minutes');
+  check(await page.inputValue('#work-time') === '25' && await page.inputValue('#break-time') === '5', 'times default to 25 and 5');
+  check(await page.getAttribute('#work-time', 'aria-label') === 'Work time in minutes' && await page.getAttribute('#break-time', 'aria-label') === 'Break time in minutes', 'time choices have aria labels');
+
+  await page.selectOption('#work-time', '45');
+  await page.selectOption('#break-time', '10');
+  check(await page.textContent('#time') === '45:00' && await page.textContent('#phase') === 'Focus', 'changing a time resets the countdown to the new work length');
+  check(await page.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('ca.focus-timer.v1')).settings)) === '{"work":45,"break":10}', 'the chosen times are saved');
+  check(await page.textContent('#lede') === '45 minutes of focus, then a 10 minute break.', 'the intro shows the chosen times');
+
+  await page.reload();
+  check(await page.inputValue('#work-time') === '45' && await page.inputValue('#break-time') === '10' && await page.textContent('#time') === '45:00', 'saved times are used next time');
+
+  await page.click('#start');
+  await page.evaluate(() => window.__addTime(1000));
+  await page.waitForFunction(() => document.getElementById('time').textContent === '44:59', null, { timeout: 5000 });
+  await page.selectOption('#work-time', '60');
+  check(await page.textContent('#time') === '60:00' && await page.isDisabled('#pause') && !(await page.isDisabled('#start')), 'changing a time while running stops and resets the countdown');
+  check(await page.evaluate(() => JSON.parse(localStorage.getItem('ca.focus-timer.v1')).settings.work) === 60, 'the new work time is saved');
+
+  await page.goto(BASE);
+  await page.evaluate(() => localStorage.setItem('ca.focus-timer.v1', JSON.stringify({ day: '2026-12-14', count: 0, settings: { work: 7, break: 99 } })));
+  await page.goto(APP);
+  check(await page.inputValue('#work-time') === '25' && await page.inputValue('#break-time') === '5' && await page.textContent('#time') === '25:00', 'bad saved times fall back to 25 and 5');
+  await page.goto(BASE);
+  await page.evaluate(() => localStorage.setItem('ca.focus-timer.v1', '{not json'));
+  await page.goto(APP);
+  check(await page.inputValue('#work-time') === '25' && await page.inputValue('#break-time') === '5', 'broken saved data also falls back to the defaults');
+
   const external = [...requested].filter((u) => !u.startsWith(`http://127.0.0.1:${PORT}/`));
   check(external.length === 0, 'no external requests' + (external.length ? ': ' + external : ''));
   check(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));

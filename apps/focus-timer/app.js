@@ -11,8 +11,13 @@
   var startBtn = document.getElementById('start');
   var pauseBtn = document.getElementById('pause');
   var resetBtn = document.getElementById('reset');
-  var state = L.create();
-  var daily = loadDaily(Date.now());
+  var workSelect = document.getElementById('work-time');
+  var breakSelect = document.getElementById('break-time');
+  var ledeEl = document.getElementById('lede');
+  var stored = loadStored(Date.now());
+  var state = L.create(stored.settings);
+  var daily = stored.daily;
+  var settings = stored.settings;
   var audio = null;
   var lastTitle = '';
 
@@ -24,14 +29,25 @@
 
   function today(now) { return L.dayKey(now); }
 
-  function loadDaily(now) {
-    var day = today(now);
-    try { return L.normalizeDaily(JSON.parse(localStorage.getItem(KEY)), day); }
-    catch (e) { return L.normalizeDaily(null, day); }
+  function loadStored(now) {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* bad JSON: use defaults */ }
+    return {
+      daily: L.normalizeDaily(raw, today(now)),
+      settings: L.normalizeSettings(raw && raw.settings)
+    };
   }
 
   function saveDaily() {
-    try { localStorage.setItem(KEY, JSON.stringify(daily)); } catch (e) { /* storage blocked: keep counting */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ day: daily.day, count: daily.count, settings: settings }));
+    } catch (e) { /* storage blocked: keep counting */ }
+  }
+
+  function showSettings() {
+    workSelect.value = String(settings.work);
+    breakSelect.value = String(settings.break);
+    ledeEl.textContent = settings.work + ' minutes of focus, then a ' + settings.break + ' minute break.';
   }
 
   function drawRounds() {
@@ -92,7 +108,7 @@
   }
 
   function settle(now) {
-    var result = L.advance(state, now);
+    var result = L.advance(state, now, settings);
     if (!result.changed) return;
     chime();
     daily = L.normalizeDaily(daily, today(now));
@@ -114,7 +130,7 @@
   startBtn.addEventListener('click', function () {
     ensureAudio();
     var now = Date.now();
-    L.start(state, now);
+    L.start(state, now, settings);
     announce(state.phase === 'focus' ? 'Focus started.' : 'Break started.');
     draw(now);
   });
@@ -128,11 +144,26 @@
   });
 
   resetBtn.addEventListener('click', function () {
-    L.reset(state);
-    announce('Timer reset to 25 minutes of focus.');
+    L.reset(state, settings);
+    announce('Timer reset to ' + settings.work + ' minutes of focus.');
     draw(Date.now());
     startBtn.focus();
   });
+
+  function changeTimes() {
+    var next = L.normalizeSettings({ work: Number(workSelect.value), break: Number(breakSelect.value) });
+    var changed = next.work !== settings.work || next.break !== settings.break;
+    settings = next;
+    showSettings();
+    if (!changed) return;
+    L.reset(state, settings);
+    saveDaily();
+    announce('Work ' + settings.work + ' minutes, break ' + settings.break + ' minutes. Timer reset.');
+    draw(Date.now());
+  }
+
+  workSelect.addEventListener('change', changeTimes);
+  breakSelect.addEventListener('change', changeTimes);
 
   document.addEventListener('ca:exit', saveDaily);
   window.addEventListener('pagehide', saveDaily);
@@ -141,6 +172,7 @@
   });
 
   drawRounds();
+  showSettings();
   tick();
   setInterval(tick, 250);
 })();

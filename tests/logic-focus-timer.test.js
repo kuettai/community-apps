@@ -97,3 +97,43 @@ test('addRounds adds only positive whole rounds', () => {
   assert.equal(L.addRounds(d, 0), 3);
   assert.equal(L.addRounds(d, 'bad'), 3);
 });
+
+test('time choices are the allowed whole minutes and defaults stay 25/5', () => {
+  assert.deepEqual(L.WORK_CHOICES, [15, 25, 45, 60]);
+  assert.deepEqual(L.BREAK_CHOICES, [5, 10, 15]);
+  assert.deepEqual(L.DEFAULT_SETTINGS, { work: 25, break: 5 });
+  assert.deepEqual(L.normalizeSettings(null), { work: 25, break: 5 });
+  for (const work of L.WORK_CHOICES) {
+    for (const brk of L.BREAK_CHOICES) {
+      assert.deepEqual(L.normalizeSettings({ work, break: brk }), { work, break: brk });
+    }
+  }
+});
+
+test('saved settings survive a localStorage JSON round trip', () => {
+  const saved = JSON.parse(JSON.stringify({ day: '2026-12-14', count: 2, settings: { work: 45, break: 10 } }));
+  assert.deepEqual(L.normalizeSettings(saved.settings), { work: 45, break: 10 });
+  assert.equal(L.duration('focus', saved.settings), 45 * 60 * 1000);
+  assert.equal(L.duration('break', saved.settings), 10 * 60 * 1000);
+});
+
+test('changing a time resets the countdown to the chosen focus length', () => {
+  const settings = { work: 45, break: 10 };
+  const s = L.create(settings);
+  assert.equal(s.remainingMs, 45 * 60 * 1000);
+  L.start(s, 1000, settings);
+  L.advance(s, 1000 + 45 * 60 * 1000, settings);
+  assert.equal(s.phase, 'break');
+  assert.equal(L.remaining(s, 1000 + 45 * 60 * 1000), 10 * 60 * 1000);
+  L.reset(s, { work: 60, break: 15 });
+  assert.deepEqual(s, { phase: 'focus', running: false, endAt: 0, remainingMs: 60 * 60 * 1000 });
+});
+
+test('bad stored settings fall back to the defaults one field at a time', () => {
+  assert.deepEqual(L.normalizeSettings({ work: 7, break: 99 }), { work: 25, break: 5 });
+  assert.deepEqual(L.normalizeSettings({ work: '45', break: '10' }), { work: 25, break: 5 });
+  assert.deepEqual(L.normalizeSettings({ work: -15, break: 0 }), { work: 25, break: 5 });
+  assert.deepEqual(L.normalizeSettings({ work: 45, break: 99 }), { work: 45, break: 5 });
+  assert.deepEqual(L.normalizeSettings({ work: 7, break: 15 }), { work: 25, break: 15 });
+  assert.deepEqual(L.normalizeSettings({}), { work: 25, break: 5 });
+});
