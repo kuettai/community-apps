@@ -39,9 +39,9 @@ body:
     id: offline
     attributes:
       label: How should it work offline?
-      description: Say what should stay saved on the phone and keep working with no connection.
+      description: Optional. Say what should stay saved on the phone and keep working with no connection.
     validations:
-      required: true
+      required: false
   - type: checkboxes
     id: rules
     attributes:
